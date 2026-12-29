@@ -440,9 +440,15 @@ async function connect() {
 
     if (payload.type === 'open-tab') {
       try {
-        const created = await chrome.tabs.create({
+        const createProperties = {
           url: payload.url,
           active: Boolean(payload.active)
+        };
+        if (Number.isInteger(payload.windowId) && payload.windowId > 0) {
+          createProperties.windowId = payload.windowId;
+        }
+        const created = await chrome.tabs.create({
+          ...createProperties
         });
         const tab = await waitForTabComplete(created.id);
         if (!tab?.id || !tab.url?.startsWith('https://chatgpt.com/')) {
