@@ -22,6 +22,17 @@ class BridgeClientTest(unittest.TestCase):
             timeout=12.0,
         )
 
+    def test_open_tab_can_target_existing_connected_window(self):
+        client = BridgeClient("http://example.invalid")
+        with mock.patch.object(client, "_json", return_value={"ok": True, "tab": {"id": 2}}) as bridge_call:
+            result = client.open_tab("https://chatgpt.com/", window_id=44)
+        self.assertTrue(result["ok"])
+        bridge_call.assert_called_once_with(
+            "/open", method="POST",
+            payload={"url": "https://chatgpt.com/", "active": False, "windowId": 44},
+            timeout=12.0,
+        )
+
     def test_browser_events_support_cursor_and_long_poll(self):
         client = BridgeClient("http://example.invalid")
         with mock.patch.object(

@@ -130,11 +130,15 @@ class BridgeClient:
         self,
         url: str = "https://chatgpt.com/",
         active: bool = False,
+        window_id: int | None = None,
     ) -> Dict[str, object]:
+        payload: Dict[str, object] = {"url": url, "active": bool(active)}
+        if window_id is not None:
+            payload["windowId"] = int(window_id)
         result = self._json(
             "/open",
             method="POST",
-            payload={"url": url, "active": bool(active)},
+            payload=payload,
             timeout=12.0,
         )
         if not result.get("ok"):
